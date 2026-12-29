@@ -1,0 +1,27 @@
+[package]
+name = "precision-branding"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101"
+publish = false
+description = "Generate the PRECISION bird emblems and banners"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive", "env"] }
+fastrand = "2.5"
+kurbo = "0.13"
+png = "0.18"
+resvg = { version = "0.49", default-features = false }
+thiserror = "2"
+xmlwriter = "0.1"
+
+[dev-dependencies]
+roxmltree = "0.21"
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "deny"
+pedantic = "deny"
