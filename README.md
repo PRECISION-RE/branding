@@ -1,7 +1,7 @@
 # PRECISION branding
 
-The Rust generator draws both emblems, the nine letters and the two fields of squares as vector paths and shapes.
-All geometry, colors and square placement are defined in Rust.
+The Rust generator draws both emblems, the nine letters and the two fields of squares as vector paths and shapes.  
+All geometry, colors and square placement are defined in Rust.  
 The SVGs in `assets` are generated outputs and can be rebuilt in an empty directory without fonts or source images.
 
 ## Avatar
@@ -16,7 +16,7 @@ The SVGs in `assets` are generated outputs and can be rebuilt in an empty direct
 
 ## Flight
 
-![PRECISION with the bird in flight](assets/banner-flight.svg)
+[PRECISION with the bird in flight](assets/banner-flight.svg)
 
 [Logo on dark backgrounds](assets/logo-flight-on-dark.svg) · [Logo on light backgrounds](assets/logo-flight-on-light.svg)
 
@@ -31,8 +31,8 @@ Run these commands from the repository root with Rust 1.101 or later.
 | `cargo run --locked -- --seed 42 --output .artifacts/study` | Changes the squares while keeping the letterforms and emblems fixed. |
 | `cargo test --locked` | Checks the committed SVGs, square spacing, gradient direction and transparent cutouts. |
 
-The avatar measures 1024 × 1024 pixels, banners 1536 × 512 pixels and transparent logos 400 × 400 pixels.
+The avatar measures 1024 × 1024 pixels, banners 1536 × 512 pixels and transparent logos 400 × 400 pixels.  
 Use the SVGs for other sizes.
 
-The curves live in [bird.rs](src/artwork/bird.rs) and [wordmark.rs](src/artwork/wordmark.rs).
+The curves live in [bird.rs](src/artwork/bird.rs) and [wordmark.rs](src/artwork/wordmark.rs).  
 Both bands use the same seeded field in [squares.rs](src/artwork/squares.rs).
