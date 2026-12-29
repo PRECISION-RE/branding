@@ -7,17 +7,29 @@ The images below come from the latest verified release.
 
 <img src="https://github.com/PRECISION-RE/branding/releases/latest/download/avatar.png" width="304" height="304" alt="PRECISION bird with a radial field of squares">
 
+[SVG](https://github.com/PRECISION-RE/branding/releases/latest/download/avatar.svg) · [PNG](https://github.com/PRECISION-RE/branding/releases/latest/download/avatar.png)
+
 ## Profile
 
 ![PRECISION with the bird in profile](https://github.com/PRECISION-RE/branding/releases/latest/download/banner-profile.png)
 
-[Logo on dark backgrounds](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-profile-on-dark.svg) · [Logo on light backgrounds](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-profile-on-light.svg)
+[SVG](https://github.com/PRECISION-RE/branding/releases/latest/download/banner-profile.svg) · [PNG](https://github.com/PRECISION-RE/branding/releases/latest/download/banner-profile.png)
+
+| For dark backgrounds | For light backgrounds |
+| :---: | :---: |
+| <img src="https://github.com/PRECISION-RE/branding/releases/latest/download/logo-profile-on-dark.png" width="200" alt="Profile emblem for dark backgrounds"> | <img src="https://github.com/PRECISION-RE/branding/releases/latest/download/logo-profile-on-light.png" width="200" alt="Profile emblem for light backgrounds"> |
+| [SVG](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-profile-on-dark.svg) · [PNG](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-profile-on-dark.png) | [SVG](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-profile-on-light.svg) · [PNG](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-profile-on-light.png) |
 
 ## Flight
 
 ![PRECISION with the bird in flight](https://github.com/PRECISION-RE/branding/releases/latest/download/banner-flight.png)
 
-[Logo on dark backgrounds](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-flight-on-dark.svg) · [Logo on light backgrounds](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-flight-on-light.svg)
+[SVG](https://github.com/PRECISION-RE/branding/releases/latest/download/banner-flight.svg) · [PNG](https://github.com/PRECISION-RE/branding/releases/latest/download/banner-flight.png)
+
+| For dark backgrounds | For light backgrounds |
+| :---: | :---: |
+| <img src="https://github.com/PRECISION-RE/branding/releases/latest/download/logo-flight-on-dark.png" width="200" alt="Flight emblem for dark backgrounds"> | <img src="https://github.com/PRECISION-RE/branding/releases/latest/download/logo-flight-on-light.png" width="200" alt="Flight emblem for light backgrounds"> |
+| [SVG](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-flight-on-dark.svg) · [PNG](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-flight-on-dark.png) | [SVG](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-flight-on-light.svg) · [PNG](https://github.com/PRECISION-RE/branding/releases/latest/download/logo-flight-on-light.png) |
 
 ## Download the artwork
 
