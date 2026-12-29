@@ -60,12 +60,15 @@ fn integer(node: Node<'_, '_>, name: &str) -> i32 {
 fn check_band(band: Node<'_, '_>) {
     let mut boxes = Vec::new();
     let mut area = [0; 3];
+    let mut counts = [0; 3];
     for node in band.children().filter(Node::is_element) {
         let x = integer(node, "x");
         let y = integer(node, "y");
         let side = integer(node, "width");
         assert_eq!(side, integer(node, "height"));
-        assert!(side > 0 && x >= 500 && x + side <= 1536);
+        // The banner mark is half the avatar's size. Its largest square scales with it.
+        assert!((1..=7).contains(&side));
+        assert!(x >= 500 && x + side <= 1536);
         assert!(y >= -48 && y + side <= 48);
         for &(left, top, size) in &boxes {
             assert!(left + size < x || x + side < left || top + size < y || y + side < top);
@@ -73,7 +76,10 @@ fn check_band(band: Node<'_, '_>) {
         boxes.push((x, y, side));
         let third = usize::try_from((x - 500) / 346).unwrap();
         area[third] += side * side;
+        counts[third] += 1;
     }
+    assert!(boxes.len() >= 450, "too few squares: {}", boxes.len());
+    assert!(counts[0] < counts[1] && counts[1] < counts[2], "{counts:?}");
     assert!(
         area[0] > 0 && area[0] < area[1] && area[1] < area[2],
         "{area:?}"
@@ -83,7 +89,7 @@ fn check_band(band: Node<'_, '_>) {
 #[test]
 fn both_horizontal_fields_fade_from_right_to_left_without_touching() {
     let folder = tempfile::tempdir().unwrap();
-    let mut previous = None;
+    let mut previous = [None, None];
     for options in [
         vec![],
         vec!["--seed", "0"],
@@ -91,28 +97,30 @@ fn both_horizontal_fields_fade_from_right_to_left_without_touching() {
         vec!["--seed", "18446744073709551615"],
     ] {
         generate(folder.path(), &options);
-        let svg = fs::read_to_string(folder.path().join("banner-flight.svg")).unwrap();
-        let document = Document::parse(&svg).unwrap();
-        for id in ["upper", "lower"] {
-            check_band(group(&document, id));
+        for (bird, last) in ["profile", "flight"].into_iter().zip(&mut previous) {
+            let svg = fs::read_to_string(folder.path().join(format!("banner-{bird}.svg"))).unwrap();
+            let document = Document::parse(&svg).unwrap();
+            for id in ["upper", "lower"] {
+                check_band(group(&document, id));
+            }
+            let name = group(&document, "wordmark");
+            assert_eq!(
+                name.descendants()
+                    .filter(|n| n.has_tag_name("path"))
+                    .count(),
+                9
+            );
+            let curves: Vec<_> = document
+                .descendants()
+                .filter_map(|n| n.attribute("d"))
+                .map(str::to_owned)
+                .collect();
+            if let Some((old_svg, old_curves)) = last.take() {
+                assert_ne!(old_svg, svg);
+                assert_eq!(old_curves, curves);
+            }
+            *last = Some((svg, curves));
         }
-        let name = group(&document, "wordmark");
-        assert_eq!(
-            name.descendants()
-                .filter(|n| n.has_tag_name("path"))
-                .count(),
-            9
-        );
-        let curves: Vec<_> = document
-            .descendants()
-            .filter_map(|n| n.attribute("d"))
-            .map(str::to_owned)
-            .collect();
-        if let Some((old_svg, old_curves)) = previous.take() {
-            assert_ne!(old_svg, svg);
-            assert_eq!(old_curves, curves);
-        }
-        previous = Some((svg, curves));
     }
 }
 

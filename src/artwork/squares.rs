@@ -6,16 +6,19 @@ use kurbo::{ParamCurveNearest, PathSeg, Point};
 use xmlwriter::XmlWriter;
 
 pub(crate) const DEFAULT_SEED: u64 = 0x5052_4543_4953_494F;
-const START_X: i32 = 510;
-const COLUMNS: i32 = 31;
-const ROWS: i32 = 5;
-const PITCH_X: i32 = 33;
-const PITCH_Y: i32 = 18;
-const BAND_OFFSET: u16 = 112;
-const HORIZONTAL_JITTER: i32 = 5;
-const VERTICAL_JITTER: i32 = 1;
+const AVATAR_PITCH: i32 = 23;
+const AVATAR_SIDE_GROWTH: i32 = 13;
 const MIN_SIDE: i32 = 2;
-const SIDE_GROWTH: i32 = 15;
+
+// The avatar draws the bird at twice the banner scale.
+const START_X: i32 = 508;
+const PITCH_X: i32 = half(AVATAR_PITCH);
+const MAX_BAND_SIDE: i32 = half(MIN_SIDE + AVATAR_SIDE_GROWTH);
+const PITCH_Y: i32 = PITCH_X - 1;
+const COLUMNS: i32 = 92;
+const ROWS: i32 = 9;
+const BAND_OFFSET: u16 = 112;
+const JITTER: i32 = 1;
 const SHADE_STEPS: i32 = 100;
 const SHADES: u8 = 8;
 const DIM: [&str; SHADES as usize] = [
@@ -24,12 +27,10 @@ const DIM: [&str; SHADES as usize] = [
 const BRIGHT: [&str; SHADES as usize] = [
     IVORY, IVORY, IVORY, VERMILION, VERMILION, IVORY, "#CCC5BA", "#A9A59D",
 ];
-const CORE_DENSITY: i32 = 66;
-const BETWEEN_DENSITY: i32 = 8;
-const DENSITY_GAIN: i32 = 36;
-const SHRINK_LIMIT: i32 = 4;
+const LEFT_DENSITY: i32 = 38;
+const RIGHT_DENSITY: i32 = 96;
 const ROW_PERIOD: i32 = 2;
-const BETWEEN_MAX_SIDE: i32 = 12;
+
 const fn half(length: i32) -> i32 {
     length / 2
 }
@@ -45,31 +46,19 @@ pub(super) fn draw(svg: &mut XmlWriter, seed: u64) {
         let mut random = fastrand::Rng::with_seed(seed);
         for row in 0..ROWS {
             let stagger = row % ROW_PERIOD;
-            let density = if stagger == 0 {
-                CORE_DENSITY
-            } else {
-                BETWEEN_DENSITY
-            };
             for column in 0..COLUMNS - stagger {
-                let ramp = |gain| column * gain / (COLUMNS - 1);
-                if random.i32(0..SHADE_STEPS) >= density + ramp(DENSITY_GAIN) {
+                let ramp = |gain| (column * gain + half(COLUMNS - 1)) / (COLUMNS - 1);
+                if random.i32(0..SHADE_STEPS) >= LEFT_DENSITY + ramp(RIGHT_DENSITY - LEFT_DENSITY) {
                     continue;
                 }
 
                 let x = START_X
                     + column * PITCH_X
                     + stagger * half(PITCH_X)
-                    + random.i32(-HORIZONTAL_JITTER..=HORIZONTAL_JITTER);
-                let y =
-                    (row - half(ROWS)) * PITCH_Y + random.i32(-VERTICAL_JITTER..=VERTICAL_JITTER);
-                // The staggered rows must leave a gap even at maximum size and jitter.
-                let nominal = MIN_SIDE + ramp(SIDE_GROWTH);
-                let maximum = if stagger == 0 {
-                    nominal
-                } else {
-                    nominal.min(BETWEEN_MAX_SIDE)
-                };
-                let side = maximum - random.i32(0..=maximum / SHRINK_LIMIT);
+                    + random.i32(-JITTER..=JITTER);
+                let y = (row - half(ROWS)) * PITCH_Y + random.i32(-JITTER..=JITTER);
+                let largest = MIN_SIDE + ramp(MAX_BAND_SIDE - MIN_SIDE);
+                let side = random.i32(largest - half(largest)..=largest);
                 let color = shade(&mut random, ramp(SHADE_STEPS));
                 square(svg, x, y, side, color);
             }
@@ -99,22 +88,20 @@ fn square(svg: &mut XmlWriter, x: i32, y: i32, side: i32, color: &str) {
 
 /// Distance controls density and size. The squares themselves stay upright.
 pub(super) fn radial(svg: &mut XmlWriter, seed: u64, contours: &[PathSeg], scale: u16) {
-    const PITCH: i32 = 23;
-    const JITTER: i32 = 3;
+    const RADIAL_JITTER: i32 = 3;
     const CELLS: i32 = 21;
     const INNER: i32 = 160;
     const PEAK: i32 = 275;
     const OUTER: i32 = 565;
     const DENSITY: i32 = 70;
-    const GROWTH: i32 = 13;
     let center = half(i32::from(super::AVATAR_SIZE));
     let mut random = fastrand::Rng::with_seed(seed);
     svg.start_element("g");
     svg.write_attribute("id", "radial");
     for row in -CELLS..=CELLS {
         for column in -CELLS..=CELLS {
-            let x = column * PITCH + random.i32(-JITTER..=JITTER);
-            let y = row * PITCH + random.i32(-JITTER..=JITTER);
+            let x = column * AVATAR_PITCH + random.i32(-RADIAL_JITTER..=RADIAL_JITTER);
+            let y = row * AVATAR_PITCH + random.i32(-RADIAL_JITTER..=RADIAL_JITTER);
             let radius = (x * x + y * y).isqrt();
             let strength = if radius < PEAK {
                 (radius - INNER) * SHADE_STEPS / (PEAK - INNER)
@@ -124,7 +111,7 @@ pub(super) fn radial(svg: &mut XmlWriter, seed: u64, contours: &[PathSeg], scale
             if random.i32(0..SHADE_STEPS) >= strength * DENSITY / SHADE_STEPS {
                 continue;
             }
-            let side = MIN_SIDE + random.i32(0..=GROWTH * strength / SHADE_STEPS);
+            let side = MIN_SIDE + random.i32(0..=AVATAR_SIDE_GROWTH * strength / SHADE_STEPS);
             let color = shade(&mut random, strength);
             if clears_profile(x, y, side, contours, scale) {
                 square(svg, center + x, center + y, side, color);
