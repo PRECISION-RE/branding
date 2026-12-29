@@ -17,6 +17,7 @@ xmlwriter = "0.1"
 
 [dev-dependencies]
 roxmltree = "0.21"
+sha2 = "0.11"
 tempfile = "3"
 
 [lints.rust]

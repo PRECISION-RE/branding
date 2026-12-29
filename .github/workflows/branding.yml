@@ -15,6 +15,8 @@ jobs:
     name: Generate and verify SVG and PNG
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     env:
       RUSTUP_TOOLCHAIN: 1.101.0
       OUTPUT: target/branding
@@ -27,15 +29,25 @@ jobs:
       - name: Install Rust
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
 
+      - name: Read the generator version
+        id: version
+        run: |
+          version=$(cargo metadata --locked --no-deps --format-version 1 --manifest-path Cargo.toml |
+            jq -er '.packages[] | select(.name == "precision-branding") | .version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
       - name: Render the artwork
         run: cargo run --locked --manifest-path Cargo.toml -- --output "$OUTPUT" --png
 
       - name: Check the seven pairs
         run: |
+          test -z "$(git ls-files '*.svg' '*.png')"
           for name in avatar banner-{profile,flight} logo-{profile,flight}-on-{dark,light}; do
             test -s "$OUTPUT/$name.svg"
             test -s "$OUTPUT/$name.png"
           done
+          (cd "$OUTPUT" && sha256sum --strict --check ../../tests/artwork.sha256)
 
       - name: Upload the generated artwork
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -44,5 +56,46 @@ jobs:
           path: ${{ env.OUTPUT }}/
           if-no-files-found: error
 
-      - name: Verify the artwork and the checked-in SVGs
+      - name: Verify the artwork against the reference fingerprints
         run: cargo test --locked --manifest-path Cargo.toml --all-targets
+
+  release:
+    name: Publish versioned images
+    needs: artwork
+    if: github.repository == 'PRECISION-RE/branding' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: branding-release
+    steps:
+      - name: Download the tested artwork
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: precision-branding-${{ github.sha }}
+          path: artwork
+
+      - name: Publish new versions and verify existing ones
+        working-directory: artwork
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.artwork.outputs.tag }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is on main. Skipping publication."
+            exit 0
+          fi
+          tags=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')
+          if ! grep -Fxq "$TAG" <<< "$tags"; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --latest \
+              --title "PRECISION branding $TAG" \
+              --notes "SVG and PNG artwork generated from $GITHUB_SHA." \
+              *.svg *.png
+          fi
+          gh api "repos/$GH_REPO/releases/tags/$TAG" \
+            --jq '.assets[] | [.name, .digest] | @tsv' | sort > ../published
+          sha256sum *.svg *.png | awk '{print $2 "\tsha256:" $1}' | sort > ../generated
+          diff -u ../published ../generated

@@ -1,7 +1,9 @@
-//! Check the files produced by the CLI, including the copies intended for publication.
+//! Check the files produced by the CLI, including the fingerprints of the published artwork.
 
 use resvg::tiny_skia::Pixmap;
 use roxmltree::{Document, Node};
+use sha2::{Digest, Sha256};
+use std::fmt::Write;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -26,16 +28,23 @@ fn generate(output: &Path, options: &[&str]) {
 #[test]
 fn the_default_vectors_are_reproducible_without_fonts_or_embedded_images() {
     let directory = tempfile::tempdir().unwrap();
-    let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+    let expected = include_str!("artwork.sha256");
     generate(directory.path(), &[]);
-    assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 7);
-    for entry in fs::read_dir(directory.path()).unwrap() {
-        let file = entry.unwrap();
-        let svg = fs::read_to_string(file.path()).unwrap();
-        assert_eq!(
-            svg,
-            fs::read_to_string(assets.join(file.file_name())).unwrap()
-        );
+    assert_eq!(expected.lines().count(), 7);
+    assert_eq!(
+        fs::read_dir(directory.path()).unwrap().count(),
+        expected.lines().count()
+    );
+    let mut names = std::collections::BTreeSet::new();
+    for line in expected.lines() {
+        let (digest, name) = line.split_once("  ").unwrap();
+        assert!(names.insert(name), "duplicate reference: {name}");
+        let svg = fs::read_to_string(directory.path().join(name)).unwrap();
+        let mut actual = String::new();
+        for byte in Sha256::digest(svg.as_bytes()) {
+            write!(actual, "{byte:02x}").unwrap();
+        }
+        assert_eq!(actual, digest, "{name}");
         let document = Document::parse(&svg).unwrap();
         for element in document.descendants().filter(Node::is_element) {
             assert!(matches!(
