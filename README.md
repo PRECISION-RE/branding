@@ -43,12 +43,35 @@ Only a verified build of a new generator version on main publishes a release.
 
 Run these commands from the repository root with Rust 1.101 or later.
 
-| Command | Result |
-| --- | --- |
-| `cargo run --locked` | Generates the seven SVG files in the local `assets` directory. |
-| `cargo run --locked -- --png --output .artifacts/preview` | Writes both formats to a separate preview directory. |
-| `cargo run --locked -- --seed 42 --output .artifacts/study` | Changes the squares while keeping the letterforms and emblems fixed. |
-| `cargo test --locked` | Checks the SVG fingerprints, square spacing, gradient direction and transparent cutouts. |
+### Generate the seven SVG files
+
+```powershell
+cargo run --locked
+```
+
+> The generator writes the files to the local `assets` directory.
+
+### Preview both SVG and PNG
+
+```powershell
+cargo run --locked -- --png --output .artifacts/preview
+```
+
+### Change the square pattern
+
+```powershell
+cargo run --locked -- --seed 42 --output .artifacts/study
+```
+
+> The seed changes the squares while keeping the lettering and emblems fixed.
+
+### Test the artwork
+
+```powershell
+cargo test --locked
+```
+
+> The tests check SVG fingerprints, square spacing, gradient direction and transparent cutouts.
 
 The curves live in [bird.rs](src/artwork/bird.rs) and [wordmark.rs](src/artwork/wordmark.rs).  
 Both bands use the same seeded field in [squares.rs](src/artwork/squares.rs).
