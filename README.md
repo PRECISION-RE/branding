@@ -20,6 +20,11 @@ The SVGs in `assets` are generated outputs and can be rebuilt in an empty direct
 
 [Logo on dark backgrounds](assets/logo-flight-on-dark.svg) · [Logo on light backgrounds](assets/logo-flight-on-light.svg)
 
+## Download the artwork
+
+Open a [branding run](https://github.com/PRECISION-RE/branding/actions/workflows/branding.yml) and download the archive under **Artifacts**.  
+Each push to main, pull request targeting main or manual run produces seven SVG and PNG pairs.
+
 ## Reproduce the artwork
 
 Run these commands from the repository root with Rust 1.101 or later.
