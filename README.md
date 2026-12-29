@@ -16,7 +16,7 @@ The SVGs in `assets` are generated outputs and can be rebuilt in an empty direct
 
 ## Flight
 
-[PRECISION with the bird in flight](assets/banner-flight.svg)
+![PRECISION with the bird in flight](assets/banner-flight.svg)
 
 [Logo on dark backgrounds](assets/logo-flight-on-dark.svg) · [Logo on light backgrounds](assets/logo-flight-on-light.svg)
 
@@ -41,3 +41,5 @@ Use the SVGs for other sizes.
 
 The curves live in [bird.rs](src/artwork/bird.rs) and [wordmark.rs](src/artwork/wordmark.rs).  
 Both bands use the same seeded field in [squares.rs](src/artwork/squares.rs).
+
+<!-- Artwork from https://github.com/PRECISION-RE/branding/actions/runs/52441764726 at 9d65dfe2e548f40cd06024d47cd7389ea917a0bf -->
